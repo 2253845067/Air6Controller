@@ -1,0 +1,458 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		F343179CFEF5CE0BA5CA73EF /* SharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54E88AF776B9EF03B7BA2A15 /* SharedSnapshot.swift */; };
+		9BFCD80DF6F9DAAEA10BD613 /* SignalFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB022332A1556FD59BD53658 /* SignalFormatting.swift */; };
+		B8AF4E05662389C42F6C840B /* Air6ControllerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 461F4C42872C9058716717A3 /* Air6ControllerApp.swift */; };
+		10EF283923D72002F5D85A43 /* DeviceProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 142B854FCD5D55F298FCC69B /* DeviceProfile.swift */; };
+		15EEA2C4E39DBFE2BFE84458 /* Air6Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF40309CEADA5E3BAC89B60C /* Air6Models.swift */; };
+		D0EE181BC3BCAD2E0AA79D26 /* Air6APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF9A5B4944DDDAC458D72B2B /* Air6APIClient.swift */; };
+		D33C21BF0D3416B984D7A15F /* Air6ViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ACE667FD72EA5D8E9DDD4FD /* Air6ViewModel.swift */; };
+		50926C2A091B262B8295A1FA /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3445950762843FD9446C84E2 /* Components.swift */; };
+		19D9232EE9DCFEEC90CCF53D /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24742686EB73EEC098819D78 /* RootView.swift */; };
+		DC10E654E8F733A9537CBB8D /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 860EE2202F32E60230C99DBB /* DashboardView.swift */; };
+		9F01A286A73800DD41127A05 /* NetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE168E419DEFF33ACC15892B /* NetworkView.swift */; };
+		D4C1A9B93DDF567CE2B1ED93 /* SMSView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72D678C600FF2F93940AAF65 /* SMSView.swift */; };
+		894342E5FAADB6CBC8035A45 /* ToolsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61BCD0ADD4030DDB9408B767 /* ToolsView.swift */; };
+		4EF4104B0EC8F52098D9234B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50032D3FDCC97A213C60241 /* SettingsView.swift */; };
+		017BF02B5B9DAF579FB9D25D /* AppIcon60x60@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 237392543B89A3CC7C30BE2F /* AppIcon60x60@2x.png */; };
+		B32C7E381124EF5A842A39ED /* AppIcon60x60@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 8044877BD809DB2A122B5BA4 /* AppIcon60x60@3x.png */; };
+		73D75F0A270E60D2129A63E2 /* AppIcon76x76@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = C825CB5CE695DD57E463D14F /* AppIcon76x76@2x~ipad.png */; };
+		C7F64600234F6349AB663644 /* AppIcon83.5x83.5@2x~ipad.png in Resources */ = {isa = PBXBuildFile; fileRef = A64EFC1A6FB06FDE6B2A8BFE /* AppIcon83.5x83.5@2x~ipad.png */; };
+		9B4279F3D8E394A6FC7A5F19 /* SharedSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54E88AF776B9EF03B7BA2A15 /* SharedSnapshot.swift */; };
+		989F20C9D2E6FA5301D45D82 /* SignalFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB022332A1556FD59BD53658 /* SignalFormatting.swift */; };
+		0198B0F049490072F1C78350 /* Air6StatusWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 758A55B2E70B3E19CC3155AF /* Air6StatusWidget.swift */; };
+		613088DC14B73BB77ADF89C0 /* Air6StatusWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0541452ED5B44968F80590BD /* Air6StatusWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0DD22CB6C2E8E29B0AF6C12D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F7B0BE03683C94BA1D61C4AB /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A2D1F8C010CE429C1613A1B0;
+			remoteInfo = Air6StatusWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		354DE1AFDDAA7FBB961D5290 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				613088DC14B73BB77ADF89C0 /* Air6StatusWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		54E88AF776B9EF03B7BA2A15 /* SharedSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SharedSnapshot.swift"; path = "Shared/SharedSnapshot.swift"; sourceTree = SOURCE_ROOT; };
+		AB022332A1556FD59BD53658 /* SignalFormatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SignalFormatting.swift"; path = "Shared/SignalFormatting.swift"; sourceTree = SOURCE_ROOT; };
+		461F4C42872C9058716717A3 /* Air6ControllerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Air6ControllerApp.swift"; path = "Air6Controller/Air6ControllerApp.swift"; sourceTree = SOURCE_ROOT; };
+		142B854FCD5D55F298FCC69B /* DeviceProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DeviceProfile.swift"; path = "Air6Controller/Models/DeviceProfile.swift"; sourceTree = SOURCE_ROOT; };
+		FF40309CEADA5E3BAC89B60C /* Air6Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Air6Models.swift"; path = "Air6Controller/Models/Air6Models.swift"; sourceTree = SOURCE_ROOT; };
+		FF9A5B4944DDDAC458D72B2B /* Air6APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Air6APIClient.swift"; path = "Air6Controller/Networking/Air6APIClient.swift"; sourceTree = SOURCE_ROOT; };
+		0ACE667FD72EA5D8E9DDD4FD /* Air6ViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Air6ViewModel.swift"; path = "Air6Controller/Networking/Air6ViewModel.swift"; sourceTree = SOURCE_ROOT; };
+		3445950762843FD9446C84E2 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Components.swift"; path = "Air6Controller/Views/Components.swift"; sourceTree = SOURCE_ROOT; };
+		24742686EB73EEC098819D78 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "RootView.swift"; path = "Air6Controller/Views/RootView.swift"; sourceTree = SOURCE_ROOT; };
+		860EE2202F32E60230C99DBB /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "DashboardView.swift"; path = "Air6Controller/Views/DashboardView.swift"; sourceTree = SOURCE_ROOT; };
+		BE168E419DEFF33ACC15892B /* NetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "NetworkView.swift"; path = "Air6Controller/Views/NetworkView.swift"; sourceTree = SOURCE_ROOT; };
+		72D678C600FF2F93940AAF65 /* SMSView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SMSView.swift"; path = "Air6Controller/Views/SMSView.swift"; sourceTree = SOURCE_ROOT; };
+		61BCD0ADD4030DDB9408B767 /* ToolsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "ToolsView.swift"; path = "Air6Controller/Views/ToolsView.swift"; sourceTree = SOURCE_ROOT; };
+		C50032D3FDCC97A213C60241 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "SettingsView.swift"; path = "Air6Controller/Views/SettingsView.swift"; sourceTree = SOURCE_ROOT; };
+		758A55B2E70B3E19CC3155AF /* Air6StatusWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "Air6StatusWidget.swift"; path = "Air6StatusWidget/Air6StatusWidget.swift"; sourceTree = SOURCE_ROOT; };
+		237392543B89A3CC7C30BE2F /* AppIcon60x60@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "AppIcon60x60@2x.png"; path = "Air6Controller/Resources/AppIcon60x60@2x.png"; sourceTree = SOURCE_ROOT; };
+		8044877BD809DB2A122B5BA4 /* AppIcon60x60@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "AppIcon60x60@3x.png"; path = "Air6Controller/Resources/AppIcon60x60@3x.png"; sourceTree = SOURCE_ROOT; };
+		C825CB5CE695DD57E463D14F /* AppIcon76x76@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "AppIcon76x76@2x~ipad.png"; path = "Air6Controller/Resources/AppIcon76x76@2x~ipad.png"; sourceTree = SOURCE_ROOT; };
+		A64EFC1A6FB06FDE6B2A8BFE /* AppIcon83.5x83.5@2x~ipad.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; name = "AppIcon83.5x83.5@2x~ipad.png"; path = "Air6Controller/Resources/AppIcon83.5x83.5@2x~ipad.png"; sourceTree = SOURCE_ROOT; };
+		D6750F73B90E4FA4A94DBB31 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "Air6Controller/Info.plist"; sourceTree = SOURCE_ROOT; };
+		F0D74E0946C4AD497047E50C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Info.plist"; path = "Air6StatusWidget/Info.plist"; sourceTree = SOURCE_ROOT; };
+		610F2A2B0961F9A147AB34C2 /* Air6 Controller.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Air6 Controller.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		0541452ED5B44968F80590BD /* Air6StatusWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Air6StatusWidget.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F001BC2AF9EB5498B3360756 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C86C06E737A2123D76E2FABB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		DF891E785808226D241F246E = {
+			isa = PBXGroup;
+			children = (
+				7A6860A1A04070265E6C4DE6 /* Shared */,
+				CF8D0BD4B75E8C2C174692A5 /* Air6Controller */,
+				D45CB4A487390B4D06F7B760 /* Air6StatusWidget */,
+				00C45FD35CB0F9C5F764F070 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		00C45FD35CB0F9C5F764F070 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				610F2A2B0961F9A147AB34C2 /* Air6 Controller.app */,
+				0541452ED5B44968F80590BD /* Air6StatusWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7A6860A1A04070265E6C4DE6 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				54E88AF776B9EF03B7BA2A15 /* SharedSnapshot.swift */,
+				AB022332A1556FD59BD53658 /* SignalFormatting.swift */,
+			);
+			name = Shared;
+			sourceTree = "<group>";
+		};
+		CF8D0BD4B75E8C2C174692A5 /* Air6Controller */ = {
+			isa = PBXGroup;
+			children = (
+				461F4C42872C9058716717A3 /* Air6ControllerApp.swift */,
+				142B854FCD5D55F298FCC69B /* DeviceProfile.swift */,
+				FF40309CEADA5E3BAC89B60C /* Air6Models.swift */,
+				FF9A5B4944DDDAC458D72B2B /* Air6APIClient.swift */,
+				0ACE667FD72EA5D8E9DDD4FD /* Air6ViewModel.swift */,
+				3445950762843FD9446C84E2 /* Components.swift */,
+				24742686EB73EEC098819D78 /* RootView.swift */,
+				860EE2202F32E60230C99DBB /* DashboardView.swift */,
+				BE168E419DEFF33ACC15892B /* NetworkView.swift */,
+				72D678C600FF2F93940AAF65 /* SMSView.swift */,
+				61BCD0ADD4030DDB9408B767 /* ToolsView.swift */,
+				C50032D3FDCC97A213C60241 /* SettingsView.swift */,
+				237392543B89A3CC7C30BE2F /* AppIcon60x60@2x.png */,
+				8044877BD809DB2A122B5BA4 /* AppIcon60x60@3x.png */,
+				C825CB5CE695DD57E463D14F /* AppIcon76x76@2x~ipad.png */,
+				A64EFC1A6FB06FDE6B2A8BFE /* AppIcon83.5x83.5@2x~ipad.png */,
+				D6750F73B90E4FA4A94DBB31 /* Info.plist */,
+			);
+			name = Air6Controller;
+			sourceTree = "<group>";
+		};
+		D45CB4A487390B4D06F7B760 /* Air6StatusWidget */ = {
+			isa = PBXGroup;
+			children = (
+				758A55B2E70B3E19CC3155AF /* Air6StatusWidget.swift */,
+				F0D74E0946C4AD497047E50C /* Info.plist */,
+			);
+			name = Air6StatusWidget;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		5F238517FD97E38E80C43E11 /* Air6Controller */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 23746EFE221170E24101FE05 /* Build configuration list for PBXNativeTarget "Air6Controller" */;
+			buildPhases = (
+				8682261519D15BD64A9E5D31 /* Sources */,
+				F001BC2AF9EB5498B3360756 /* Frameworks */,
+				E28FAD8F60ECDED9B4AD087A /* Resources */,
+				354DE1AFDDAA7FBB961D5290 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AB1A462FDEA6F3D7D0CA7B27 /* PBXTargetDependency */,
+			);
+			name = Air6Controller;
+			productName = Air6Controller;
+			productReference = 610F2A2B0961F9A147AB34C2 /* Air6 Controller.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A2D1F8C010CE429C1613A1B0 /* Air6StatusWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3830FEBA1CBED008B7D01379 /* Build configuration list for PBXNativeTarget "Air6StatusWidget" */;
+			buildPhases = (
+				85B53C7A615CCE39E04693F3 /* Sources */,
+				C86C06E737A2123D76E2FABB /* Frameworks */,
+				A0AD9CEC41780F670929E69C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Air6StatusWidget;
+			productName = Air6StatusWidget;
+			productReference = 0541452ED5B44968F80590BD /* Air6StatusWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F7B0BE03683C94BA1D61C4AB /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					5F238517FD97E38E80C43E11 = {
+						CreatedOnToolsVersion = 26.3;
+					};
+					A2D1F8C010CE429C1613A1B0 = {
+						CreatedOnToolsVersion = 26.3;
+					};
+				};
+			};
+			buildConfigurationList = 3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "Air6Controller" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = zh_Hans;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				zh_Hans,
+				Base,
+			);
+			mainGroup = DF891E785808226D241F246E;
+			productRefGroup = 00C45FD35CB0F9C5F764F070 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5F238517FD97E38E80C43E11 /* Air6Controller */,
+				A2D1F8C010CE429C1613A1B0 /* Air6StatusWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E28FAD8F60ECDED9B4AD087A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				017BF02B5B9DAF579FB9D25D /* AppIcon60x60@2x.png in Resources */,
+				B32C7E381124EF5A842A39ED /* AppIcon60x60@3x.png in Resources */,
+				73D75F0A270E60D2129A63E2 /* AppIcon76x76@2x~ipad.png in Resources */,
+				C7F64600234F6349AB663644 /* AppIcon83.5x83.5@2x~ipad.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A0AD9CEC41780F670929E69C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8682261519D15BD64A9E5D31 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F343179CFEF5CE0BA5CA73EF /* SharedSnapshot.swift in Sources */,
+				9BFCD80DF6F9DAAEA10BD613 /* SignalFormatting.swift in Sources */,
+				B8AF4E05662389C42F6C840B /* Air6ControllerApp.swift in Sources */,
+				10EF283923D72002F5D85A43 /* DeviceProfile.swift in Sources */,
+				15EEA2C4E39DBFE2BFE84458 /* Air6Models.swift in Sources */,
+				D0EE181BC3BCAD2E0AA79D26 /* Air6APIClient.swift in Sources */,
+				D33C21BF0D3416B984D7A15F /* Air6ViewModel.swift in Sources */,
+				50926C2A091B262B8295A1FA /* Components.swift in Sources */,
+				19D9232EE9DCFEEC90CCF53D /* RootView.swift in Sources */,
+				DC10E654E8F733A9537CBB8D /* DashboardView.swift in Sources */,
+				9F01A286A73800DD41127A05 /* NetworkView.swift in Sources */,
+				D4C1A9B93DDF567CE2B1ED93 /* SMSView.swift in Sources */,
+				894342E5FAADB6CBC8035A45 /* ToolsView.swift in Sources */,
+				4EF4104B0EC8F52098D9234B /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		85B53C7A615CCE39E04693F3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9B4279F3D8E394A6FC7A5F19 /* SharedSnapshot.swift in Sources */,
+				989F20C9D2E6FA5301D45D82 /* SignalFormatting.swift in Sources */,
+				0198B0F049490072F1C78350 /* Air6StatusWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AB1A462FDEA6F3D7D0CA7B27 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A2D1F8C010CE429C1613A1B0 /* Air6StatusWidget */;
+			targetProxy = 0DD22CB6C2E8E29B0AF6C12D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		E3EBCBBFB33611052F1F254E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		45A51FDE45C8C9313F9CC216 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		754064D2901B6752E802BA06 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Air6Controller/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuqi.Air6Controller;
+				PRODUCT_NAME = "Air6 Controller";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		831F0B0E7AD0243B76867D45 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Air6Controller/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuqi.Air6Controller;
+				PRODUCT_NAME = "Air6 Controller";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		B41A98AF27198927E7D6E695 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Air6StatusWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuqi.Air6Controller.widget;
+				PRODUCT_NAME = Air6StatusWidget;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F98F082DAF35016006E80716 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Air6StatusWidget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yuqi.Air6Controller.widget;
+				PRODUCT_NAME = Air6StatusWidget;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3D29D9F3A882C4202964FB56 /* Build configuration list for PBXProject "Air6Controller" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E3EBCBBFB33611052F1F254E /* Debug */,
+				45A51FDE45C8C9313F9CC216 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		23746EFE221170E24101FE05 /* Build configuration list for PBXNativeTarget "Air6Controller" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				754064D2901B6752E802BA06 /* Debug */,
+				831F0B0E7AD0243B76867D45 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		3830FEBA1CBED008B7D01379 /* Build configuration list for PBXNativeTarget "Air6StatusWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B41A98AF27198927E7D6E695 /* Debug */,
+				F98F082DAF35016006E80716 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F7B0BE03683C94BA1D61C4AB /* Project object */;
+}

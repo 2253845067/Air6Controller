@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+._*
+
+# Xcode
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+xcuserdata/
+DerivedData/
+build/
+*.dSYM
+*.dSYM.zip
+
+# Packaged IPA artifacts
+dist/
