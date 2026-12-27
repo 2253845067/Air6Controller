@@ -25,9 +25,11 @@ struct NetworkView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    ratAndRFCard
+                    signalScaleGrid
+                    servingCellDetailCard
                     caPanoramaCard
                     neighborCellsCard
+                    ratAndRFCard
                     bandLockCard
                     cellLockCard
                     apnSummaryCard
@@ -64,6 +66,108 @@ struct NetworkView: View {
                 apnEditorSheet
             }
             .confirmPendingAction($pendingAction)
+        }
+    }
+
+    // MARK: - 2x2 Signal Scale Cards (RSRP / RSRQ / SINR / CQI)
+
+    private var signalScaleGrid: some View {
+        let cell = vm.cellInfo?.servingCell
+        let rsrp = cell?.rsrp
+        let rsrq = cell?.rsrq
+        let sinr = cell?.sinr
+        let cqi = vm.bandInfo?.nrCqi ?? vm.bandInfo?.lteCqi
+
+        func norm(_ v: Int?, min lo: Double, max hi: Double) -> Double {
+            guard let v else { return 0.1 }
+            return min(max((Double(v) - lo) / (hi - lo), 0.04), 1.0)
+        }
+
+        return LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            SignalScaleCard(
+                title: "RSRP",
+                valueText: rsrp.map { "\($0)" } ?? "--",
+                unit: "dBm",
+                quality: SignalQuality.fromRSRP(rsrp),
+                progress: norm(rsrp, min: -120, max: -75),
+                minLabel: "弱 -120",
+                maxLabel: "-75 强"
+            )
+            SignalScaleCard(
+                title: "RSRQ",
+                valueText: rsrq.map { "\($0)" } ?? "--",
+                unit: "dB",
+                quality: SignalQuality.fromRSRQ(rsrq),
+                progress: norm(rsrq, min: -20, max: -3),
+                minLabel: "弱 -20",
+                maxLabel: "-3 优"
+            )
+            SignalScaleCard(
+                title: "SINR",
+                valueText: sinr.map { "\($0)" } ?? "--",
+                unit: "dB",
+                quality: SignalQuality.fromSINR(sinr),
+                progress: norm(sinr, min: -5, max: 30),
+                minLabel: "弱 -5",
+                maxLabel: "30 优"
+            )
+            SignalScaleCard(
+                title: "CQI",
+                valueText: cqi.map { "\($0)" } ?? "--",
+                unit: "/15",
+                quality: SignalQuality.fromCQI(cqi),
+                progress: norm(cqi, min: 0, max: 15),
+                minLabel: "0 低",
+                maxLabel: "15 满"
+            )
+        }
+    }
+
+    // MARK: - Current Serving Cell Detail Card
+
+    private var servingCellDetailCard: some View {
+        let cell = vm.cellInfo?.servingCell
+        return Air6Card(title: "当前服务小区", systemImage: "antenna.radiowaves.left.and.right") {
+            StatusBadge(text: vm.displayRATBadge, color: vm.displayRATBadge == "5G-A" ? .purple : .blue)
+        } content: {
+            VStack(spacing: 10) {
+                HStack(spacing: 8) {
+                    Text(vm.bandInfo?.primaryBandLabel ?? "--")
+                        .font(.title3.weight(.bold))
+                    Text("· \(vm.effectiveTotalBandwidthMHz) MHz")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    StatusBadge(text: "已驻留", color: .green)
+                }
+
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                    MetricTile(label: "PCI", value: cell?.pci.map { "\($0)" } ?? "--")
+                    MetricTile(label: "ARFCN", value: (cell?.effectiveArfcn ?? 0) > 0 ? "\(cell?.effectiveArfcn ?? 0)" : "--")
+                    MetricTile(label: "CELL ID", value: (cell?.cid ?? 0) > 0 ? String(cell?.cid ?? 0, radix: 16).uppercased() : "--")
+                    MetricTile(label: "TAC", value: (cell?.tac ?? 0) > 0 && cell?.tac != 268435455 ? String(cell?.tac ?? 0, radix: 16).uppercased() : "--")
+                }
+
+                if let cell, let pci = cell.pci, cell.effectiveArfcn > 0 {
+                    Button {
+                        let ratText = cell.isNR ? "5G NR" : "4G LTE"
+                        pendingAction = PendingConfirmAction(
+                            title: "确认锁定当前主小区？",
+                            message: "将锁定 \(ratText) · PCI \(pci) · 频点 \(cell.effectiveArfcn)。提交后模组会重新搜网并短暂断网。",
+                            confirmLabel: "确认锁定",
+                            isDestructive: true
+                        ) {
+                            await vm.lockCell(isNR: cell.isNR, arfcn: cell.effectiveArfcn, pci: pci)
+                        }
+                    } label: {
+                        Label("锁定当前主小区", systemImage: "lock.fill")
+                            .font(.caption.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
+            }
         }
     }
 

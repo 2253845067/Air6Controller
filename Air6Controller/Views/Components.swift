@@ -174,6 +174,78 @@ struct InfoKVRow: View {
     }
 }
 
+// MARK: - 2x2 Signal Scale Metric Card (with Range Progress Bar & Grade Badge)
+
+struct SignalScaleCard: View {
+    let title: String
+    let valueText: String
+    let unit: String
+    let quality: SignalQuality
+    let progress: Double // 0.0 ... 1.0
+    let minLabel: String
+    let maxLabel: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text(title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                StatusBadge(text: quality.label, color: quality.color)
+            }
+
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(valueText)
+                    .font(.system(.title, design: .rounded).weight(.bold))
+                    .monospacedDigit()
+                    .foregroundStyle(.primary)
+                    .minimumScaleFactor(0.75)
+                    .lineLimit(1)
+                if !unit.isEmpty {
+                    Text(unit)
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            VStack(spacing: 4) {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color.secondary.opacity(0.18))
+                            .frame(height: 5)
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [quality.color.opacity(0.75), quality.color],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                            .frame(width: max(6, geo.size.width * min(max(progress, 0.04), 1.0)), height: 5)
+                    }
+                }
+                .frame(height: 5)
+
+                HStack {
+                    Text(minLabel)
+                    Spacer()
+                    Text(maxLabel)
+                }
+                .font(.system(size: 10, design: .monospaced))
+                .foregroundStyle(.tertiary)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
+        )
+    }
+}
+
 // MARK: - Unified Secondary Confirmation Action
 
 struct PendingConfirmAction: Identifiable {

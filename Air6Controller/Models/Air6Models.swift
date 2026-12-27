@@ -309,6 +309,81 @@ struct CAInfoResponse: Codable, Equatable {
         case ltePccInfo = "lte_pcc_info"
         case lteSccInfo = "lte_scc_info"
     }
+
+    var allNRCarriers: [NRCarrierInfo] {
+        (nrPccInfo ?? []) + (nrSccInfo ?? [])
+    }
+
+    var allLTECarriers: [LTECarrierInfo] {
+        (ltePccInfo ?? []) + (lteSccInfo ?? [])
+    }
+
+    var totalNRCarrierCount: Int {
+        max((nrPccNum ?? 0) + (nrSccNum ?? 0), allNRCarriers.count)
+    }
+
+    var totalLTECarrierCount: Int {
+        max((ltePccNum ?? 0) + (lteSccNum ?? 0), allLTECarriers.count)
+    }
+
+    var totalAggregatedDLMHz: Int {
+        let nrMHz = allNRCarriers.reduce(0) { $0 + Self.nrBwCodeToMHz($1.dlBandwidth) }
+        let lteMHz = allLTECarriers.reduce(0) { $0 + Self.lteBwCodeToMHz($1.dlBandwidth) }
+        return nrMHz + lteMHz
+    }
+
+    var maxDLMimo: Int {
+        allNRCarriers.compactMap(\.dlMimo).max() ?? allLTECarriers.compactMap(\.dlMimo).max() ?? 2
+    }
+
+    var is5GA: Bool {
+        totalNRCarrierCount >= 2 || totalAggregatedDLMHz > 100
+    }
+
+    var aggregatedBandListLabel: String {
+        var parts: [String] = []
+        for c in allNRCarriers {
+            if let b = c.band, b > 0 { parts.append("n\(b)") }
+        }
+        for c in allLTECarriers {
+            if let b = c.band, b > 0 { parts.append("B\(b)") }
+        }
+        return parts.joined(separator: ", ")
+    }
+
+    static func nrBwCodeToMHz(_ code: Int?) -> Int {
+        guard let code else { return 0 }
+        switch code {
+        case 0: return 5
+        case 1: return 10
+        case 2: return 15
+        case 3: return 20
+        case 4: return 25
+        case 5: return 30
+        case 6: return 40
+        case 7: return 50
+        case 8: return 60
+        case 9: return 70
+        case 10: return 80
+        case 11: return 100
+        case 12: return 200
+        case 13: return 400
+        default: return code > 20 ? code : 0
+        }
+    }
+
+    static func lteBwCodeToMHz(_ code: Int?) -> Int {
+        guard let code else { return 0 }
+        switch code {
+        case 0: return 1
+        case 1: return 3
+        case 2: return 5
+        case 3: return 10
+        case 4: return 15
+        case 5: return 20
+        default: return code
+        }
+    }
 }
 
 struct NRCarrierInfo: Codable, Equatable, Identifiable {

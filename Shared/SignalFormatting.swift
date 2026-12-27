@@ -52,6 +52,92 @@ public enum SignalQuality {
         if v >= 0 { return .fair }
         return .poor
     }
+
+    public static func fromRSRQ(_ rsrq: Int?) -> SignalQuality {
+        guard let v = rsrq, v <= 0, v > -40 else { return .unknown }
+        if v >= -8 { return .excellent }
+        if v >= -12 { return .good }
+        if v >= -16 { return .fair }
+        return .poor
+    }
+
+    public static func fromCQI(_ cqi: Int?) -> SignalQuality {
+        guard let v = cqi, v > 0 else { return .unknown }
+        if v >= 12 { return .excellent }
+        if v >= 8 { return .good }
+        if v >= 5 { return .fair }
+        return .poor
+    }
+}
+
+public struct NetworkScoreSummary: Equatable {
+    public let score: Double          // 0.0 ... 10.0
+    public let gradeLabel: String     // 优良 / 良好 / 一般 / 较弱
+    public let gradeColor: Color
+    public let estimatedMbps: Double  // Estimated link capacity in Mbps
+    public let capacityRingFraction: Double // 0.05 ... 1.0
+
+    public var capacityText: String {
+        if estimatedMbps >= 1000 {
+            return String(format: "%.1fG", estimatedMbps / 1000.0)
+        } else if estimatedMbps >= 100 {
+            return String(format: "%.1fG", estimatedMbps / 1000.0)
+        } else if estimatedMbps > 0 {
+            return String(format: "%.0fM", estimatedMbps)
+        }
+        return "--"
+    }
+
+    public static func compute(
+        rsrp: Int?,
+        rsrq: Int?,
+        sinr: Int?,
+        cqi: Int?,
+        totalBandwidthMHz: Int,
+        carrierCount: Int,
+        mimoLayers: Int
+    ) -> NetworkScoreSummary {
+        func clamp(_ x: Double, _ lo: Double = 0, _ hi: Double = 1) -> Double {
+            min(max(x, lo), hi)
+        }
+
+        // Normalize RSRP (-120..-75) -> 0..1
+        let rsrpNorm = rsrp.map { clamp((Double($0) + 120.0) / 45.0) } ?? 0.45
+        // Normalize SINR (-5..30) -> 0..1
+        let sinrNorm = sinr.map { clamp((Double($0) + 5.0) / 35.0) } ?? 0.45
+        // Normalize RSRQ (-20..-3) -> 0..1
+        let rsrqNorm = rsrq.map { clamp((Double($0) + 20.0) / 17.0) } ?? 0.55
+        // Bandwidth factor (20..200 MHz)
+        let bw = max(totalBandwidthMHz, 20)
+        let bwNorm = clamp(Double(bw) / 200.0, 0.15, 1.0)
+        // CQI factor (0..15)
+        let cqiNorm = cqi.flatMap { $0 > 0 ? clamp(Double($0) / 15.0) : nil } ?? sinrNorm
+
+        let rawScore = (rsrpNorm * 0.32 + sinrNorm * 0.30 + rsrqNorm * 0.13 + bwNorm * 0.15 + cqiNorm * 0.10) * 10.0
+        let score = (rawScore * 10.0).rounded() / 10.0
+
+        let (label, color): (String, Color) = {
+            if score >= 8.0 { return ("优良", .green) }
+            if score >= 6.5 { return ("良好", .mint) }
+            if score >= 4.5 { return ("一般", .orange) }
+            return ("较弱", .red)
+        }()
+
+        // Realistic 5G NR / LTE capacity estimate: ~7.2 Mbps per MHz at 4x4 high SINR, scaled by MIMO & SINR
+        let layers = max(min(mimoLayers, 4), 2)
+        let effPerMHz = (layers == 4 ? 8.5 : 5.2) * (0.35 + 0.65 * sinrNorm)
+        let caBonus = carrierCount >= 2 ? 1.05 : 1.0
+        let estMbps = max(20, Double(bw) * effPerMHz * caBonus)
+        let ringFrac = clamp(estMbps / 1500.0, 0.12, 1.0)
+
+        return NetworkScoreSummary(
+            score: min(max(score, 0), 10),
+            gradeLabel: label,
+            gradeColor: color,
+            estimatedMbps: estMbps,
+            capacityRingFraction: ringFrac
+        )
+    }
 }
 
 public enum Air6Format {

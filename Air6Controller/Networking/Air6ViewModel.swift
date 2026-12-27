@@ -468,6 +468,63 @@ final class Air6ViewModel: ObservableObject {
         }
     }
 
+    // MARK: - Computed Telemetry Summaries (5G-A, Score, Today & Monthly Traffic)
+
+    var effectiveTotalBandwidthMHz: Int {
+        if let caBw = caInfo?.totalAggregatedDLMHz, caBw > 0 {
+            return caBw
+        }
+        if let bwStr = bandInfo?.nrDlBandwidth ?? bandInfo?.lteDlBandwidth {
+            let digits = bwStr.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+            if let v = Int(digits), v > 0 { return v }
+        }
+        return 100
+    }
+
+    var displayRATBadge: String {
+        if let ca = caInfo, ca.is5GA {
+            return "5G-A"
+        }
+        return cellInfo?.servingRat ?? ratState?.label ?? "--"
+    }
+
+    var networkScore: NetworkScoreSummary {
+        let serving = cellInfo?.servingCell
+        let cqi = bandInfo?.nrCqi ?? bandInfo?.lteCqi
+        let carrierCount = max((caInfo?.totalNRCarrierCount ?? 0) + (caInfo?.totalLTECarrierCount ?? 0), 1)
+        let mimo = caInfo?.maxDLMimo ?? 2
+        return NetworkScoreSummary.compute(
+            rsrp: serving?.rsrp,
+            rsrq: serving?.rsrq,
+            sinr: serving?.sinr,
+            cqi: cqi,
+            totalBandwidthMHz: effectiveTotalBandwidthMHz,
+            carrierCount: carrierCount,
+            mimoLayers: mimo
+        )
+    }
+
+    var todayTrafficBytes: Double {
+        guard let latest = dailyTraffic.last else { return 0 }
+        let df = DateFormatter()
+        df.dateFormat = "yyyyMMdd"
+        let todayKey = df.string(from: Date())
+        if let exact = dailyTraffic.first(where: { $0.date == todayKey }) {
+            return exact.rx + exact.tx
+        }
+        return latest.rx + latest.tx
+    }
+
+    var monthlyTrafficBytes: Double {
+        guard !dailyTraffic.isEmpty else { return 0 }
+        let df = DateFormatter()
+        df.dateFormat = "yyyyMM"
+        let currentMonth = df.string(from: Date())
+        let matched = dailyTraffic.filter { $0.date.hasPrefix(currentMonth) }
+        let source = matched.isEmpty ? dailyTraffic : matched
+        return source.reduce(0) { $0 + $1.rx + $1.tx }
+    }
+
     // MARK: - Live Activity & Widget Sync
 
     var currentSnapshot: Air6WidgetSnapshot {

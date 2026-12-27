@@ -11,7 +11,10 @@ struct RootView: View {
     var body: some View {
         ZStack(alignment: .top) {
             TabView(selection: $selectedTab) {
-                DashboardView(onOpenConnectionSetup: { showSetupSheet = true })
+                DashboardView(
+                    onOpenConnectionSetup: { showSetupSheet = true },
+                    onJumpToNetworkTab: { selectedTab = 1 }
+                )
                     .tabItem {
                         Label("概览", systemImage: "antenna.radiowaves.left.and.right")
                     }

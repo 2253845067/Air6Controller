@@ -3,15 +3,66 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var store: DeviceStore
     @EnvironmentObject private var vm: Air6ViewModel
+    @EnvironmentObject private var theme: ThemeSettings
     let onOpenConnectionSetup: () -> Void
 
     @State private var showAddDevice: Bool = false
     @State private var showRebootAlert: Bool = false
+    @State private var showRenameAlert: Bool = false
+    @State private var renameText: String = ""
 
     var body: some View {
         NavigationStack {
             List {
-                // Section 1: Devices
+                // Section 1: Today & Monthly Data Usage
+                Section("流量汇总") {
+                    HStack(spacing: 10) {
+                        MetricTile(
+                            label: "今日流量",
+                            value: Air6Format.bytes(vm.todayTrafficBytes),
+                            tint: .blue
+                        )
+                        MetricTile(
+                            label: "本月累计",
+                            value: Air6Format.bytes(vm.monthlyTrafficBytes),
+                            tint: .indigo
+                        )
+                    }
+                    .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
+                }
+
+                // Section 2: Personalization (Theme, Liquid Aurora, Custom Model Name)
+                Section("个性化") {
+                    NavigationLink {
+                        ThemeSettingsView()
+                            .environmentObject(store)
+                            .environmentObject(theme)
+                    } label: {
+                        HStack {
+                            Label("主题与液态流光", systemImage: "paintpalette.fill")
+                            Spacer()
+                            Circle()
+                                .fill(theme.accentColor)
+                                .frame(width: 16, height: 16)
+                        }
+                    }
+
+                    Button {
+                        renameText = store.currentDevice.name
+                        showRenameAlert = true
+                    } label: {
+                        HStack {
+                            Label("自定义机型显示名", systemImage: "pencil")
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Text(store.currentDevice.name)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+
+                // Section 3: Devices
                 Section("设备列表") {
                     ForEach(store.devices) { device in
                         HStack {
@@ -24,7 +75,7 @@ struct SettingsView: View {
                             } label: {
                                 HStack(spacing: 12) {
                                     Image(systemName: store.currentDevice.id == device.id ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(store.currentDevice.id == device.id ? Color.accentColor : .secondary)
+                                        .foregroundStyle(store.currentDevice.id == device.id ? theme.accentColor : .secondary)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(device.name)
                                             .font(.subheadline.weight(.semibold))
@@ -59,9 +110,9 @@ struct SettingsView: View {
                     }
                 }
 
-                // Section 2: Polling & Appearance
-                Section("监控与外观") {
-                    Picker("实时刷新频率", selection: $store.refreshIntervalSeconds) {
+                // Section 4: Polling
+                Section("实时刷新") {
+                    Picker("刷新频率", selection: $store.refreshIntervalSeconds) {
                         Text("1 秒（高频）").tag(1.0)
                         Text("2 秒（推荐）").tag(2.0)
                         Text("3 秒").tag(3.0)
@@ -70,15 +121,9 @@ struct SettingsView: View {
                     .onChange(of: store.refreshIntervalSeconds) { _, newVal in
                         vm.startPolling(interval: newVal)
                     }
-
-                    Picker("界面外观", selection: $store.appearance) {
-                        ForEach(AppAppearance.allCases) { mode in
-                            Text(mode.rawValue).tag(mode)
-                        }
-                    }
                 }
 
-                // Section 3: Widget & Live Activity
+                // Section 5: Widget & Live Activity
                 Section("桌面小组件与灵动岛") {
                     Button {
                         vm.toggleLiveActivity()
@@ -101,7 +146,7 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
 
-                // Section 4: System Maintenance
+                // Section 6: System Maintenance
                 Section("系统维护") {
                     Button(role: .destructive) {
                         showRebootAlert = true
@@ -110,10 +155,10 @@ struct SettingsView: View {
                     }
                 }
 
-                // Section 5: About
+                // Section 7: About
                 Section("关于") {
                     InfoKVRow(key: "应用名称", value: "Air6 Controller")
-                    InfoKVRow(key: "版本号", value: "1.0.5")
+                    InfoKVRow(key: "版本号", value: "1.1.0")
                     InfoKVRow(key: "适配平台", value: "SoftBank Air6 CPE (OpenWrt + CModem)")
                     InfoKVRow(key: "iOS 兼容", value: "iOS 17.0 – iOS 27+")
                 }
@@ -124,6 +169,20 @@ struct SettingsView: View {
                 ConnectionSetupSheet(editingProfile: nil, isNewDevice: true)
                     .environmentObject(store)
                     .environmentObject(vm)
+            }
+            .alert("自定义机型显示名", isPresented: $showRenameAlert) {
+                TextField("例如 SoftBank Air6 (A775)", text: $renameText)
+                Button("取消", role: .cancel) {}
+                Button("保存") {
+                    let trimmed = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !trimmed.isEmpty else { return }
+                    var updated = store.currentDevice
+                    updated.name = trimmed
+                    store.saveDevice(updated, password: store.currentPassword, select: true)
+                    vm.showToast("机型名称已更新")
+                }
+            } message: {
+                Text("仅用于本机页面与小组件展示，不会修改路由器主机名。")
             }
             .alert("确认重启路由器？", isPresented: $showRebootAlert) {
                 Button("重启", role: .destructive) {

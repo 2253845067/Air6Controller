@@ -4,6 +4,7 @@ import SwiftUI
 struct Air6ControllerApp: App {
     @StateObject private var store: DeviceStore
     @StateObject private var viewModel: Air6ViewModel
+    @StateObject private var theme = ThemeSettings()
 
     init() {
         let deviceStore = DeviceStore()
@@ -21,7 +22,8 @@ struct Air6ControllerApp: App {
             RootView()
                 .environmentObject(store)
                 .environmentObject(viewModel)
-                .tint(Color(red: 0.08, green: 0.49, blue: 0.96))
+                .environmentObject(theme)
+                .tint(theme.accentColor)
                 .preferredColorScheme(colorScheme)
                 .onOpenURL { url in
                     if url.scheme == "air6controller" {
