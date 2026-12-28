@@ -564,23 +564,165 @@ struct DetailedDeviceInfoView: View {
     }
 }
 
-// MARK: - Built-in Speed Test
+// MARK: - Built-in Chunked Speed Test (Zero-Copy URLSessionDataDelegate)
+
+private final class ChunkedSpeedTestModel: NSObject, ObservableObject, URLSessionDataDelegate {
+    @Published var isTesting: Bool = false
+    @Published var currentMbps: Double = 0
+    @Published var peakMbps: Double = 0
+    @Published var latencyMs: Int?
+    @Published var progress: Double = 0
+    @Published var downloadedBytes: Int64 = 0
+    @Published var statusText: String = "点击下方按钮开始流式下载测速（纯内存计数，不写盘）"
+
+    private var session: URLSession?
+    private var dataTask: URLSessionDataTask?
+    private var requestStart: Date = Date()
+    private var downloadStart: Date?
+    private var lastUIReport: Date = Date()
+    private var targetBytes: Int64 = 25_000_000
+    private var receivedBytes: Int64 = 0
+    private var peakObserved: Double = 0
+
+    func start(megabytes: Int) {
+        cancel(silent: true)
+        let bytesCount = Int64(megabytes) * 1_000_000
+        guard let url = URL(string: "https://speed.cloudflare.com/__down?bytes=\(bytesCount)") else { return }
+
+        targetBytes = bytesCount
+        receivedBytes = 0
+        peakObserved = 0
+        requestStart = Date()
+        downloadStart = nil
+        lastUIReport = requestStart
+
+        DispatchQueue.main.async {
+            self.isTesting = true
+            self.currentMbps = 0
+            self.peakMbps = 0
+            self.latencyMs = nil
+            self.progress = 0
+            self.downloadedBytes = 0
+            self.statusText = "正在连接 Cloudflare 测速节点..."
+        }
+
+        let config = URLSessionConfiguration.ephemeral
+        config.requestCachePolicy = .reloadIgnoringLocalCacheData
+        config.urlCache = nil
+        config.timeoutIntervalForRequest = 20
+        config.timeoutIntervalForResource = 90
+
+        let queue = OperationQueue()
+        queue.maxConcurrentOperationCount = 1
+        let newSession = URLSession(configuration: config, delegate: self, delegateQueue: queue)
+        self.session = newSession
+        let task = newSession.dataTask(with: url)
+        self.dataTask = task
+        task.resume()
+    }
+
+    func cancel(silent: Bool = false) {
+        dataTask?.cancel()
+        dataTask = nil
+        session?.invalidateAndCancel()
+        session = nil
+        if !silent {
+            DispatchQueue.main.async {
+                self.isTesting = false
+                self.statusText = "测速已取消"
+            }
+        }
+    }
+
+    func urlSession(
+        _ session: URLSession,
+        dataTask: URLSessionDataTask,
+        didReceive response: URLResponse,
+        completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
+    ) {
+        let now = Date()
+        let ttfb = Int(now.timeIntervalSince(requestStart) * 1000)
+        downloadStart = now
+        lastUIReport = now
+        DispatchQueue.main.async {
+            self.latencyMs = ttfb
+            self.statusText = "测速进行中..."
+        }
+        completionHandler(.allow)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        receivedBytes += Int64(data.count)
+        let now = Date()
+        guard now.timeIntervalSince(lastUIReport) >= 0.15 else { return }
+        lastUIReport = now
+
+        let start = downloadStart ?? requestStart
+        let elapsed = max(0.05, now.timeIntervalSince(start))
+        let mbps = (Double(receivedBytes) * 8.0) / elapsed / 1_000_000.0
+        peakObserved = max(peakObserved, mbps)
+        let prog = min(Double(receivedBytes) / Double(max(targetBytes, 1)), 1.0)
+        let totalNow = receivedBytes
+        let peakNow = peakObserved
+
+        DispatchQueue.main.async {
+            self.currentMbps = mbps
+            self.peakMbps = peakNow
+            self.progress = prog
+            self.downloadedBytes = totalNow
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        let now = Date()
+        let start = downloadStart ?? requestStart
+        let elapsed = max(0.05, now.timeIntervalSince(start))
+        let finalMbps = (Double(receivedBytes) * 8.0) / elapsed / 1_000_000.0
+        peakObserved = max(peakObserved, finalMbps)
+        let totalFinal = receivedBytes
+        let peakFinal = peakObserved
+
+        session.finishTasksAndInvalidate()
+
+        if let err = error as NSError?, err.code == NSURLErrorCancelled {
+            return
+        }
+
+        DispatchQueue.main.async {
+            self.isTesting = false
+            if let error {
+                self.statusText = "测速中断：\(error.localizedDescription)"
+            } else {
+                self.currentMbps = finalMbps
+                self.peakMbps = peakFinal
+                self.progress = 1.0
+                self.downloadedBytes = totalFinal
+                self.statusText = "测速完成（下载 \(Air6Format.bytes(Double(totalFinal)))，耗时 \(String(format: "%.1f", elapsed)) 秒）"
+            }
+        }
+    }
+}
 
 struct SpeedTestView: View {
-    @State private var isTesting: Bool = false
-    @State private var currentMbps: Double = 0
-    @State private var peakMbps: Double = 0
-    @State private var latencyMs: Int?
-    @State private var statusText: String = "点击下方按钮开始下载测速"
-    @State private var testTask: Task<Void, Never>?
-
-    private let testURL = URL(string: "https://speed.cloudflare.com/__down?bytes=25000000")!
+    @StateObject private var runner = ChunkedSpeedTestModel()
+    @State private var selectedMB: Int = 25
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 22) {
+            Picker("测试数据量", selection: $selectedMB) {
+                Text("25 MB").tag(25)
+                Text("50 MB").tag(50)
+                Text("100 MB").tag(100)
+            }
+            .pickerStyle(.segmented)
+            .disabled(runner.isTesting)
+            .padding(.horizontal, 24)
+            .padding(.top, 16)
+
             Spacer()
+
             VStack(spacing: 8) {
-                Text(String(format: "%.1f", currentMbps))
+                Text(String(format: "%.1f", runner.currentMbps))
                     .font(.system(size: 64, weight: .bold, design: .rounded))
                     .monospacedDigit()
                     .foregroundStyle(.blue)
@@ -589,92 +731,43 @@ struct SpeedTestView: View {
                     .foregroundStyle(.secondary)
             }
 
+            if runner.isTesting || runner.progress > 0 {
+                ProgressView(value: runner.progress)
+                    .padding(.horizontal, 32)
+            }
+
             HStack(spacing: 16) {
-                MetricTile(label: "峰值速率", value: String(format: "%.1f", peakMbps), unit: "Mbps", tint: .green)
-                MetricTile(label: "HTTP 延迟", value: latencyMs.map { "\($0)" } ?? "--", unit: "ms", tint: .orange)
+                MetricTile(label: "峰值速率", value: String(format: "%.1f", runner.peakMbps), unit: "Mbps", tint: .green)
+                MetricTile(label: "HTTP 延迟", value: runner.latencyMs.map { "\($0)" } ?? "--", unit: "ms", tint: .orange)
             }
             .padding(.horizontal, 24)
 
-            Text(statusText)
+            Text(runner.statusText)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
 
             Button {
-                if isTesting {
-                    testTask?.cancel()
-                    isTesting = false
-                    statusText = "测速已取消"
+                if runner.isTesting {
+                    runner.cancel()
                 } else {
-                    startTest()
+                    runner.start(megabytes: selectedMB)
                 }
             } label: {
-                Text(isTesting ? "停止测速" : "开始测速 (25MB)")
+                Text(runner.isTesting ? "停止测速" : "开始测速 (\(selectedMB) MB)")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent)
-            .tint(isTesting ? .red : .blue)
+            .tint(runner.isTesting ? .red : .blue)
             .padding(.horizontal, 24)
 
             Spacer()
         }
         .background(Color(uiColor: .systemGroupedBackground))
         .navigationTitle("网络测速")
-        .onDisappear { testTask?.cancel() }
-    }
-
-    private func startTest() {
-        isTesting = true
-        currentMbps = 0
-        peakMbps = 0
-        latencyMs = nil
-        statusText = "正在连接测速节点..."
-
-        testTask = Task {
-            let startPing = Date()
-            do {
-                let (bytes, response) = try await URLSession.shared.bytes(from: testURL)
-                let ttfb = Int(Date().timeIntervalSince(startPing) * 1000)
-                await MainActor.run {
-                    latencyMs = ttfb
-                    statusText = "测速进行中..."
-                }
-                _ = response
-                let startDL = Date()
-                var totalBytes: Int64 = 0
-                var lastReport = startDL
-
-                for try await _ in bytes {
-                    if Task.isCancelled { break }
-                    totalBytes += 1
-                    if totalBytes % 65536 == 0 {
-                        let now = Date()
-                        if now.timeIntervalSince(lastReport) >= 0.2 {
-                            let elapsed = max(0.05, now.timeIntervalSince(startDL))
-                            let mbps = (Double(totalBytes) * 8.0) / elapsed / 1_000_000.0
-                            lastReport = now
-                            await MainActor.run {
-                                currentMbps = mbps
-                                peakMbps = max(peakMbps, mbps)
-                            }
-                        }
-                    }
-                }
-                let elapsed = max(0.05, Date().timeIntervalSince(startDL))
-                let finalMbps = (Double(totalBytes) * 8.0) / elapsed / 1_000_000.0
-                await MainActor.run {
-                    currentMbps = finalMbps
-                    peakMbps = max(peakMbps, finalMbps)
-                    isTesting = false
-                    statusText = "测速完成（下载 \(Air6Format.bytes(Double(totalBytes)))）"
-                }
-            } catch {
-                await MainActor.run {
-                    isTesting = false
-                    statusText = "测速中断：\(error.localizedDescription)"
-                }
-            }
-        }
+        .onDisappear { runner.cancel(silent: true) }
     }
 }

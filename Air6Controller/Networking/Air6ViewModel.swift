@@ -504,11 +504,21 @@ final class Air6ViewModel: ObservableObject {
         )
     }
 
-    var todayTrafficBytes: Double {
-        guard let latest = dailyTraffic.last else { return 0 }
+    private static let dayFormatter: DateFormatter = {
         let df = DateFormatter()
         df.dateFormat = "yyyyMMdd"
-        let todayKey = df.string(from: Date())
+        return df
+    }()
+
+    private static let monthFormatter: DateFormatter = {
+        let df = DateFormatter()
+        df.dateFormat = "yyyyMM"
+        return df
+    }()
+
+    var todayTrafficBytes: Double {
+        guard let latest = dailyTraffic.last else { return 0 }
+        let todayKey = Self.dayFormatter.string(from: Date())
         if let exact = dailyTraffic.first(where: { $0.date == todayKey }) {
             return exact.rx + exact.tx
         }
@@ -517,9 +527,7 @@ final class Air6ViewModel: ObservableObject {
 
     var monthlyTrafficBytes: Double {
         guard !dailyTraffic.isEmpty else { return 0 }
-        let df = DateFormatter()
-        df.dateFormat = "yyyyMM"
-        let currentMonth = df.string(from: Date())
+        let currentMonth = Self.monthFormatter.string(from: Date())
         let matched = dailyTraffic.filter { $0.date.hasPrefix(currentMonth) }
         let source = matched.isEmpty ? dailyTraffic : matched
         return source.reduce(0) { $0 + $1.rx + $1.tx }

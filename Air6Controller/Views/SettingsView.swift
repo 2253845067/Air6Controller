@@ -158,7 +158,7 @@ struct SettingsView: View {
                 // Section 7: About
                 Section("关于") {
                     InfoKVRow(key: "应用名称", value: "Air6 Controller")
-                    InfoKVRow(key: "版本号", value: "1.1.0")
+                    InfoKVRow(key: "版本号", value: "1.1.1")
                     InfoKVRow(key: "适配平台", value: "SoftBank Air6 CPE (OpenWrt + CModem)")
                     InfoKVRow(key: "iOS 兼容", value: "iOS 17.0 – iOS 27+")
                 }

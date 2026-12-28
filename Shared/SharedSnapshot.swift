@@ -94,14 +94,7 @@ public struct Air6WidgetSnapshot: Codable, Equatable {
 public enum Air6SharedStore {
     public static let appGroupID = "group.com.yuqi.Air6Controller"
     private static let snapshotKey = "air6_widget_snapshot_v1"
-    private static let widgetConfigKey = "air6_widget_device_config_v1"
-
-    public struct WidgetDeviceConfig: Codable {
-        public var name: String
-        public var baseURL: String
-        public var username: String
-        public var password: String
-    }
+    private static let legacyWidgetConfigKey = "air6_widget_device_config_v1"
 
     private static var defaults: UserDefaults {
         UserDefaults(suiteName: appGroupID) ?? .standard
@@ -126,22 +119,9 @@ public enum Air6SharedStore {
         return nil
     }
 
-    public static func saveWidgetDeviceConfig(_ config: WidgetDeviceConfig) {
-        if let data = try? JSONEncoder().encode(config) {
-            defaults.set(data, forKey: widgetConfigKey)
-            UserDefaults.standard.set(data, forKey: widgetConfigKey)
-        }
-    }
-
-    public static func loadWidgetDeviceConfig() -> WidgetDeviceConfig? {
-        if let data = defaults.data(forKey: widgetConfigKey),
-           let decoded = try? JSONDecoder().decode(WidgetDeviceConfig.self, from: data) {
-            return decoded
-        }
-        if let data = UserDefaults.standard.data(forKey: widgetConfigKey),
-           let decoded = try? JSONDecoder().decode(WidgetDeviceConfig.self, from: data) {
-            return decoded
-        }
-        return nil
+    /// Purge any legacy plaintext widget config from earlier versions so credentials stay Keychain-only.
+    public static func clearLegacyWidgetDeviceConfig() {
+        defaults.removeObject(forKey: legacyWidgetConfigKey)
+        UserDefaults.standard.removeObject(forKey: legacyWidgetConfigKey)
     }
 }

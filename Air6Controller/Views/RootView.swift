@@ -58,7 +58,7 @@ struct RootView: View {
                 .environmentObject(vm)
         }
         .task {
-            store.syncWidgetConfig()
+            Air6SharedStore.clearLegacyWidgetDeviceConfig()
             if !store.hasCompletedSetup {
                 // Attempt silent auto-connect first (works if password is empty or saved)
                 await vm.connectAndRefreshAll()

@@ -374,21 +374,85 @@ struct SMSForwardSettingsSheet: View {
                         get: { config.emailEnable ?? false },
                         set: { config.emailEnable = $0 }
                     ))
-                    TextField("SMTP 服务器", text: Binding(
+                    TextField("SMTP 服务器（如 smtp.qq.com）", text: Binding(
                         get: { config.emailSmtpServer ?? "" },
                         set: { config.emailSmtpServer = $0 }
                     ))
                     .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+
+                    HStack {
+                        Text("SMTP 端口")
+                        Spacer()
+                        TextField("587", value: Binding(
+                            get: { config.emailSmtpPort ?? 587 },
+                            set: { config.emailSmtpPort = $0 }
+                        ), format: .number)
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 90)
+                    }
+
+                    Picker("加密方式", selection: Binding(
+                        get: { config.emailSmtpSecurity ?? "starttls" },
+                        set: { config.emailSmtpSecurity = $0 }
+                    )) {
+                        Text("STARTTLS").tag("starttls")
+                        Text("SSL / TLS").tag("ssl")
+                        Text("无加密").tag("none")
+                    }
+
+                    TextField("SMTP 用户名", text: Binding(
+                        get: { config.emailSmtpUser ?? "" },
+                        set: { config.emailSmtpUser = $0 }
+                    ))
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+
+                    SecureField("SMTP 授权码 / 密码", text: Binding(
+                        get: { config.emailSmtpPassword ?? "" },
+                        set: { config.emailSmtpPassword = $0 }
+                    ))
+
                     TextField("发件箱", text: Binding(
                         get: { config.emailFrom ?? "" },
                         set: { config.emailFrom = $0 }
                     ))
                     .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+
                     TextField("收件箱", text: Binding(
                         get: { config.emailTo ?? "" },
                         set: { config.emailTo = $0 }
                     ))
                     .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+
+                    TextField("邮件主题", text: Binding(
+                        get: { config.emailSubject ?? "CModem SMS" },
+                        set: { config.emailSubject = $0 }
+                    ))
+                }
+
+                Section("SIM 存储清理策略") {
+                    Stepper(
+                        "触发清理阈值：\(config.cleanupThreshold ?? 90)%",
+                        value: Binding(
+                            get: { config.cleanupThreshold ?? 90 },
+                            set: { config.cleanupThreshold = $0 }
+                        ),
+                        in: 50...100,
+                        step: 5
+                    )
+                    Stepper(
+                        "清理后保留条数：\(config.cleanupKeep ?? 20) 条",
+                        value: Binding(
+                            get: { config.cleanupKeep ?? 20 },
+                            set: { config.cleanupKeep = $0 }
+                        ),
+                        in: 0...80,
+                        step: 5
+                    )
                 }
             }
             .navigationTitle("短信转发设置")

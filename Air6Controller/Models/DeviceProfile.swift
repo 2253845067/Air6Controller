@@ -152,7 +152,6 @@ final class DeviceStore: ObservableObject {
             selectedDeviceID = profile.id
         }
         persist()
-        syncWidgetConfig()
     }
 
     func deleteDevice(_ profile: DeviceProfile) {
@@ -165,25 +164,11 @@ final class DeviceStore: ObservableObject {
             selectedDeviceID = devices.first?.id
         }
         persist()
-        syncWidgetConfig()
     }
 
     func selectDevice(_ id: UUID) {
         selectedDeviceID = id
         persist()
-        syncWidgetConfig()
-    }
-
-    func syncWidgetConfig() {
-        let dev = currentDevice
-        Air6SharedStore.saveWidgetDeviceConfig(
-            .init(
-                name: dev.name,
-                baseURL: dev.normalizedBaseURL,
-                username: dev.username,
-                password: currentPassword
-            )
-        )
     }
 
     private func persist() {

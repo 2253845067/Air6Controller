@@ -653,23 +653,36 @@ actor Air6APIClient {
     func getThermalReadings() async -> [ThermalReading] {
         // Key thermal zones observed on SoftBank Air 6 MT6990:
         // zone0: soc_max, zone10: md1 (modem), zone14: nrpa_ntc, zone15: ltepa_ntc, zone18: pmic
-        let zones: [(path: String, id: String, label: String)] = [
-            ("/sys/class/thermal/thermal_zone0/temp", "soc", "SoC 主芯片"),
-            ("/sys/class/thermal/thermal_zone10/temp", "md", "5G 基带"),
-            ("/sys/class/thermal/thermal_zone14/temp", "nrpa", "5G 功放"),
-            ("/sys/class/thermal/thermal_zone15/temp", "ltepa", "4G 功放"),
-            ("/sys/class/thermal/thermal_zone18/temp", "pmic", "电源管理")
+        let zones: [(index: Int, path: String, id: String, label: String)] = [
+            (0, "/sys/class/thermal/thermal_zone0/temp", "soc", "SoC 主芯片"),
+            (1, "/sys/class/thermal/thermal_zone10/temp", "md", "5G 基带"),
+            (2, "/sys/class/thermal/thermal_zone14/temp", "nrpa", "5G 功放"),
+            (3, "/sys/class/thermal/thermal_zone15/temp", "ltepa", "4G 功放"),
+            (4, "/sys/class/thermal/thermal_zone18/temp", "pmic", "电源管理")
         ]
-        var readings: [ThermalReading] = []
-        for z in zones {
-            if let res = try? await rawUbusCall(object: "file", method: "read", params: ["path": z.path]),
-               let dataStr = res["data"] as? String,
-               let milliC = Double(dataStr.trimmingCharacters(in: .whitespacesAndNewlines)),
-               milliC > 0 {
-                readings.append(ThermalReading(id: z.id, label: z.label, tempC: milliC / 1000.0))
+
+        let collected = await withTaskGroup(of: (Int, ThermalReading?).self) { group in
+            for z in zones {
+                group.addTask { [self] in
+                    if let res = try? await self.rawUbusCall(object: "file", method: "read", params: ["path": z.path]),
+                       let dataStr = res["data"] as? String,
+                       let milliC = Double(dataStr.trimmingCharacters(in: .whitespacesAndNewlines)),
+                       milliC > 0 {
+                        return (z.index, ThermalReading(id: z.id, label: z.label, tempC: milliC / 1000.0))
+                    }
+                    return (z.index, nil)
+                }
             }
+            var pairs: [(Int, ThermalReading)] = []
+            for await (idx, reading) in group {
+                if let reading {
+                    pairs.append((idx, reading))
+                }
+            }
+            return pairs
         }
-        return readings
+
+        return collected.sorted { $0.0 < $1.0 }.map(\.1)
     }
 
     func getWiFiBandsAndStations() async -> (bands: [WiFiBandStatus], stations: [String: WiFiAssociatedClient]) {
